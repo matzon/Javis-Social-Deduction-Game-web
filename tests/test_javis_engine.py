@@ -4,7 +4,7 @@ import random
 
 import pytest
 
-from web.javis_engine import JavisEngine
+from javis.features.town_of_javis.web_engine import JavisEngine
 
 
 def make_players(n: int) -> list[tuple[str, str]]:

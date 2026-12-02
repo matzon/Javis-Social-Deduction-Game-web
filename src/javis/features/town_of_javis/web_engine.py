@@ -13,7 +13,7 @@ from __future__ import annotations
 import random
 from typing import Any
 
-from TownOfJavis2 import (
+from .game import (
     MAFIA_KILL,
     MAFIA_ROLES,
     MAFIA_UTIL,

@@ -13,9 +13,9 @@ from __future__ import annotations
 import random
 from typing import Any
 
-from botc import generate_roles
-from botc_roles import DEMONS, MINIONS, OUTSIDERS, TOWNSFOLK
-from table_view import role_category
+from .role_generation import generate_roles
+from .roles import DEMONS, MINIONS, OUTSIDERS, TOWNSFOLK
+from .table import role_category
 
 MIN_PLAYERS = 5
 MAX_PLAYERS = 15
@@ -167,7 +167,7 @@ class BotcEngine:
         # Re-use botc.generate_roles logic with our injectable RNG for determinism
         if self.rng is random:
             return generate_roles(n)
-        from botc_roles import SETUP_COUNTS
+        from .roles import SETUP_COUNTS
 
         townsfolk, outsiders, minions, demons = SETUP_COUNTS[n]
         evil_roles = self.rng.sample(DEMONS, demons) + self.rng.sample(MINIONS, minions)

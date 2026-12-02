@@ -1,7 +1,7 @@
 """
 Normal Blood on the Clocktower roles (Trouble Brewing).
 Only data lives here: role pools, setup counts and night order.
-botc.py and experimental_roles.py import from this file.
+The role generator and experimental roles import from this module.
 """
 
 

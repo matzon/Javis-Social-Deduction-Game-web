@@ -4,7 +4,7 @@ import random
 
 import pytest
 
-from web.botc_engine import BotcEngine
+from javis.features.botc.web_engine import BotcEngine
 
 
 def make_players(n: int) -> list[tuple[str, str]]:

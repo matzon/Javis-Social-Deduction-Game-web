@@ -9,7 +9,7 @@ import urllib.request
 import pytest
 import websockets
 
-from web.server import GameRoom, start_server
+from javis.web.server import GameRoom, start_server
 
 
 async def _http_get(url: str, headers: dict[str, str] | None = None) -> tuple[int, dict[str, str], bytes]:

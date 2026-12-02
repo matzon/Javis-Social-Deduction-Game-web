@@ -3,7 +3,6 @@ name = "javis-social-deduction-game"
 version = "0.1.0"
 description = "Town of Javis and Blood on the Clocktower game tools"
 requires-python = ">=3.10"
-scripts = { bot = "bot:main", run-web = "run_web:main" }
 dependencies = [
     "discord.py>=2.4",
     "Pillow>=10.1",
@@ -12,6 +11,10 @@ dependencies = [
     "websockets>=10.4",
 ]
 
+[project.scripts]
+bot = "javis.discord_bot:main"
+run-web = "javis.web.cli:main"
+
 [dependency-groups]
 dev = ["pytest"]
 
@@ -19,28 +22,14 @@ dev = ["pytest"]
 requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
-[tool.setuptools]
-py-modules = [
-    "TownOfJavis2",
-    "bot",
-    "botc",
-    "botc_cog",
-    "botc_roles",
-    "characters",
-    "common",
-    "experimental_roles",
-    "javis_cog",
-    "run_web",
-    "table_view",
-]
-include-package-data = true
-
 [tool.setuptools.packages.find]
-include = ["web*"]
+where = ["src"]
+include = ["javis*"]
+namespaces = false
 
 [tool.setuptools.package-data]
-web = ["static/*"]
+"javis.web" = ["static/*"]
 
 [tool.pytest.ini_options]
-pythonpath = ["."]
+pythonpath = ["src"]
 testpaths = ["tests"]

@@ -15,7 +15,7 @@ Why bother: when you add a role or change a rule, you run the tests and instantl
 
 ## Test the game, not Discord
 
-The game files (`TownOfJavis2.py`, `botc.py`, `table_view.py`) take a list and give a list back, so they're easy to test. The Cogs talk to Discord, and testing them needs a fake Discord, which is a lot of work for little gain. So keep the rules in the game files, and keep the Cogs thin.
+The game logic is grouped by feature under `src/javis/features/`: core game rules stay separate from the Discord commands, so the pure rule modules are easy to test without a Discord connection.
 
 ## Testing random code
 

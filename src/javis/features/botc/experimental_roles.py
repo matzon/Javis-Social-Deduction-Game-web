@@ -1,12 +1,12 @@
 import random
 
-from botc_roles import TOWNSFOLK, OUTSIDERS, MINIONS, DEMONS
-from characters import Character
+from .roles import TOWNSFOLK, OUTSIDERS, MINIONS, DEMONS
+from .characters import Character
 
 
 # ---------------------------------------------------------------------------
 # Experimental homebrew roles
-# Not wired into botc.py or bot.py yet. Run this file to see example info.
+# Not wired into the main game yet; this module demonstrates experimental roles.
 # ---------------------------------------------------------------------------
 
 def character_type(role: str) -> str:

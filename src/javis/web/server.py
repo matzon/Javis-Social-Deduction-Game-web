@@ -33,10 +33,10 @@ from typing import Any
 
 import websockets
 
-from web.botc_engine import MAX_PLAYERS as BOTC_MAX, MIN_PLAYERS as BOTC_MIN, BotcEngine
-from web.bots import next_bot_name, run_bot_turns, trigger_bot_nomination
-from web.javis_engine import MAX_PLAYERS as JAVIS_MAX, MIN_PLAYERS as JAVIS_MIN, JavisEngine
-from web.lan import detect_lan_ip, make_qr_png
+from ..features.botc.web_engine import MAX_PLAYERS as BOTC_MAX, MIN_PLAYERS as BOTC_MIN, BotcEngine
+from ..features.town_of_javis.web_engine import MAX_PLAYERS as JAVIS_MAX, MIN_PLAYERS as JAVIS_MIN, JavisEngine
+from .bots import next_bot_name, run_bot_turns, trigger_bot_nomination
+from .lan import detect_lan_ip, make_qr_png
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 

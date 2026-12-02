@@ -1,52 +1,40 @@
-# The files and how to run the bot
+# Project layout and setup
 
-## Running the bot
+## Running the Discord bot
 
-1. Install [uv](https://docs.astral.sh/uv/) and run `uv sync` from the project folder. This installs the app and test dependencies from `pyproject.toml` and `uv.lock`.
-2. Put your bot token in `discordbot.env` in the folder **above** the project folder, as `DISCORD_TOKEN=your-token`. It sits outside the project so it never ends up on GitHub.
-3. `uv run bot`
+1. Install [uv](https://docs.astral.sh/uv/) and run `uv sync` from the project folder.
+2. Put `DISCORD_TOKEN=your-token` in `discordbot.env` in the folder above the project folder. Keep the token outside the repository.
+3. Run `uv run bot`.
 
-The main [README](../README.md) shows how to create the bot on Discord and invite it to a server.
+The main [README](../README.md) explains how to create and invite the bot.
 
-## What each file does
+## Code layout
 
-The code is split in two layers. The **game files** know the rules and know nothing about Discord. The **bot files** talk to Discord and ask the game files for answers. That split is why the game can be tested without Discord (see [testing.md](testing.md)).
+The Python application uses a `src/` layout. Game rules, Discord commands, and web engines are grouped under the game feature they belong to. Shared helpers live in `javis.shared`.
 
-Game files (pure Python):
-
-| File | What it holds |
+| Path | Responsibility |
 |---|---|
-| `TownOfJavis2.py` | Town of Javis: role pools, `ROLE_SLOTS`, night order, `generate_roles`, `check_winner`. Run it alone to play in the terminal. |
-| `botc_roles.py` | Blood on the Clocktower data only: role pools, `SETUP_COUNTS`, night orders. |
-| `botc.py` | Blood on the Clocktower logic: `generate_roles` (Baron, Drunk, bluffs). Run it to roll a setup. |
-| `characters.py` | The `Character` base class for homebrew roles. |
-| `experimental_roles.py` | Homebrew roles built on `Character`. Run it for a demo. |
-| `table_view.py` | Draws the table as a picture with Pillow, and finds a player's living neighbours. |
+| `src/javis/features/town_of_javis/game.py` | Town of Javis roles, setup, night order, and win checks. |
+| `src/javis/features/town_of_javis/discord.py` | Town of Javis Discord commands and persistent game state. |
+| `src/javis/features/town_of_javis/web_engine.py` | Town of Javis engine for the local web app. |
+| `src/javis/features/botc/roles.py` | Blood on the Clocktower roles, setup counts, and night orders. |
+| `src/javis/features/botc/role_generation.py` | Clocktower setup generation. |
+| `src/javis/features/botc/discord.py` | Clocktower Discord commands and persistent game state. |
+| `src/javis/features/botc/web_engine.py` | Clocktower engine for the local web app. |
+| `src/javis/features/botc/table.py` | Table drawing and neighbour helpers. |
+| `src/javis/discord_bot.py` | Discord application entry point and cross-game commands. |
+| `src/javis/web/` | Web server, CLI, LAN/tunnel support, demo bots, and static assets. |
+| `src/javis/shared/` | Helpers and stable project paths shared by features. |
 
-Bot files (need Discord):
+Discord Cogs are loaded as extensions by `src/javis/discord_bot.py`; each extension provides a `setup()` function.
 
-| File | What it holds |
-|---|---|
-| `bot.py` | Logs in and loads the two Cogs. Start the bot with this. |
-| `javis_cog.py` | Town of Javis commands and buttons. Saves running games to `games.json`. |
-| `botc_cog.py` | `/botc` commands and buttons. Saves to `botc_games.json`. |
-| `common.py` | Small helpers both Cogs use. |
+## Project data files
 
-A **Cog** is a class that groups one game's commands. `bot.py` loads each one with `load_extension("javis_cog")`, which imports the file and calls its `setup()` function. That keeps each game in its own file.
+Running games and statistics are saved beside the project in `games.json`, `botc_games.json`, and `game_log.json`. The web app saves its session to `web_state.json`. These local files are ignored by Git.
 
-Test files:
+## Where to make changes
 
-| File | What it holds |
-|---|---|
-| `tests/test_game.py` | Tests for the game files. |
-| `pytest.ini` | Tells pytest where the tests are and lets them import the game files. |
-
-## Files the bot makes
-
-`games.json`, `botc_games.json` (running games, so a restart keeps them) and `game_log.json` (finished games, for `/stats`). They're in `.gitignore`, so they stay on your PC.
-
-## Where to change things
-
-- Add or rebalance a Town of Javis role: the pools and `ROLE_SLOTS` in `TownOfJavis2.py`, then add it to the night order.
-- Change a Clocktower setup: `botc_roles.py`.
-- Change what a command says or does: the matching Cog.
+- Change Town of Javis rules in `src/javis/features/town_of_javis/game.py` and its web engine in `web_engine.py`.
+- Change Clocktower role data in `src/javis/features/botc/roles.py` and setup generation in `role_generation.py`.
+- Change a game's Discord commands in that feature's `discord.py`.
+- Change shared web transport or demo behavior in `src/javis/web/`.

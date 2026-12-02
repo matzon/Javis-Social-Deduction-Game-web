@@ -46,12 +46,11 @@ Play IRL when your Game Master isn't there. Works 100% offline on local Wi-Fi (o
 
 ### Web App Files
 
-- `run_web.py`: CLI launcher for the local LAN web app.
-- `web/botc_engine.py`: Autonomous Blood on the Clocktower (Trouble Brewing) Storyteller engine.
-- `web/javis_engine.py`: Autonomous Town of Javis Game Master engine.
-- `web/server.py`: Single-port HTTP + WebSocket server with strict zero-spoiler state separation.
-- `web/lan.py`: LAN IP auto-detection and in-memory QR code PNG generation.
-- `web/static/`: Offline mobile player UI (`index.html`, `app.js`, `styles.css`) and public Town Square TV display (`tv.html`, `tv.js`).
+- `src/javis/web/`: web launcher, HTTP/WebSocket server, LAN helpers, solo demo bots, and static UI.
+- `src/javis/features/botc/`: Blood on the Clocktower role data, game logic, Discord commands, and web engine.
+- `src/javis/features/town_of_javis/`: Town of Javis game logic, Discord commands, and web engine.
+- `src/javis/discord_bot.py`: shared Discord bot setup and cross-game commands.
+- `src/javis/shared/`: shared helpers and project paths.
 
 ---
 
@@ -97,7 +96,7 @@ Everyone:
 - **Buttons and dropdowns:** a `discord.ui.View` holds them. A click is also an interaction and runs that item's function.
 - **Secret roles:** roles go out by DM. If someone has DMs closed, the **Show my role** button replies with an *ephemeral* message that only they can see.
 - **Night actions:** the bot only collects choices. The summary lists them in resolve order (blocks, protections, kills, information), like Town of Salem, so a Doctor's heal is in place before the kill lands. You still decide what happens.
-- **Winning:** after every death, `check_winner` in `TownOfJavis2.py` looks at who is alive. Town wins when all killers are dead; Mafia wins when they are at least half the living. Jester and Executioner win by a vote and the game goes on.
+- **Winning:** after every death, Town of Javis checks who is alive. Town wins when all killers are dead; Mafia wins when they are at least half the living. Jester and Executioner win by a vote and the game goes on.
 - **Saving:** running games are written to `games.json` after every change, so a restart keeps them. Lobby, role and trial buttons keep working after a restart; dropdowns don't, so rerun `/night` or `/vote`.
 - **Balance:** every finished game is added to `game_log.json`. After a few dozen games, `/stats` shows if one side wins too often, and you can adjust `ROLE_SLOTS`.
 
@@ -125,15 +124,15 @@ Voting rules the bot checks: only the living nominate; each player nominates onc
 
 ## How the files fit together
 
-- `bot.py`: starts the bot and loads the two Cogs. A Cog is a class holding one game's commands; `load_extension("javis_cog")` imports the file and calls its `setup()`.
-- `javis_cog.py`: Town of Javis commands, buttons and saving (`games.json`).
-- `botc_cog.py`: Blood on the Clocktower commands, buttons and saving (`botc_games.json`).
-- `common.py`: small helpers both games use.
+- `src/javis/discord_bot.py`: starts the bot and loads the game-specific Discord extensions.
+- `src/javis/features/town_of_javis/`: Town of Javis rules, web engine, and Discord commands.
+- `src/javis/features/botc/`: Clocktower roles, setup logic, web engine, table drawing, and Discord commands.
+- `src/javis/shared/`: helpers used across features.
 
 ## Blood on the Clocktower files
 
-- `botc_roles.py`: the normal Trouble Brewing roles (pools, setup counts, night order). Data only.
-- `experimental_roles.py`: homebrew roles (Truth Speaker, Team Watcher, Pair Seer, Doubter, Forger). Run it for a demo.
-- `botc.py`: the game logic (generate roles, show the grimoire). Run it to roll a setup.
+- `src/javis/features/botc/roles.py`: normal Trouble Brewing roles (pools, setup counts, night order). Data only.
+- `src/javis/features/botc/experimental_roles.py`: homebrew roles (Truth Speaker, Team Watcher, Pair Seer, Doubter, Forger).
+- `src/javis/features/botc/role_generation.py`: setup generation, including Baron, Drunk, and bluffs.
 
-Both `botc.py` and `experimental_roles.py` import the normal roles from `botc_roles.py`.
+Clocktower code is kept together under `src/javis/features/botc/`; the web and Discord interfaces use the same feature logic.

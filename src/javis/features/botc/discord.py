@@ -26,12 +26,13 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 
-from botc import generate_roles
-from botc_roles import FIRST_NIGHT_ORDER, OTHER_NIGHTS_ORDER
-from common import HERE, get_user
-from table_view import draw_table, role_category
+from .role_generation import generate_roles
+from .roles import FIRST_NIGHT_ORDER, OTHER_NIGHTS_ORDER
+from .table import draw_table, role_category
+from ...shared.discord import get_user
+from ...shared.paths import PROJECT_ROOT
 
-SAVE_FILE = os.path.join(HERE, "botc_games.json")
+SAVE_FILE = PROJECT_ROOT / "botc_games.json"
 
 # SETUP_COUNTS in botc_roles has setups for 5 to 15 players.
 MIN_PLAYERS = 5
@@ -110,7 +111,7 @@ def load_games() -> None:
 # ---------------------------------------------------------------------------
 
 def assign_roles(game: BotcGame) -> None:
-    """Reuse generate_roles from botc.py, then shuffle the roles into the seats."""
+    """Reuse role generation, then shuffle the roles into the seats."""
     setup = generate_roles(len(game.players))
     roles = setup["roles"]
     random.shuffle(roles)        # generate_roles returns good roles first, evil last
@@ -165,7 +166,7 @@ def grimoire_text(game: BotcGame) -> str:
 
 
 def night_order_text(game: BotcGame) -> str:
-    """Who to wake tonight, in order. Same idea as display_night in botc.py."""
+    """Who to wake tonight, in order, as in the role generator."""
     first = game.night == 1
     order = FIRST_NIGHT_ORDER if first else OTHER_NIGHTS_ORDER
     lines = [f"**Night {game.night} wake order**"]
@@ -187,7 +188,7 @@ def night_order_text(game: BotcGame) -> str:
 
 
 def table_file(game: BotcGame, show_roles: bool) -> discord.File:
-    """Draw the table with table_view.py and wrap the PNG so Discord can send it."""
+    """Draw the table and wrap the PNG so Discord can send it."""
     players = [
         {"name": game.names[u], "role": game.roles.get(u, "?"), "alive": u in game.alive}
         for u in game.players
@@ -223,7 +224,7 @@ async def kill_player(channel, game: BotcGame, uid: int, how: str) -> None:
 
 
 # ---------------------------------------------------------------------------
-# Persistent buttons (see the comment above LobbyView in javis_cog.py).
+# Persistent buttons (see the comment above LobbyView in the Javis feature).
 # The custom_ids start with "botc:" so they never clash with Town of Javis.
 # ---------------------------------------------------------------------------
 
@@ -417,7 +418,7 @@ def player_at(game: BotcGame, seat: int) -> int | None:
 
 
 async def open_lobby(interaction: discord.Interaction):
-    """Open a Clocktower lobby. Used by /botc new and by /newgame botc in bot.py."""
+    """Open a Clocktower lobby from a game-specific or shared command."""
     if interaction.channel_id in games:
         return await interaction.response.send_message(
             "There's already a game here. The Storyteller can /endgame it.", ephemeral=True)

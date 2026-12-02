@@ -11,7 +11,7 @@ Run this file to make two demo pictures:
 
 from PIL import Image, ImageDraw, ImageFont
 
-from botc_roles import TOWNSFOLK, OUTSIDERS, MINIONS
+from .roles import TOWNSFOLK, OUTSIDERS, MINIONS
 
 
 WIDTH, HEIGHT = 1200, 700   # size of the picture in pixels
@@ -153,7 +153,7 @@ def draw_table(players: list[dict], show_roles: bool = False) -> Image.Image:
 
 if __name__ == "__main__":
     import random
-    from botc import generate_roles
+    from .role_generation import generate_roles
 
     names = ["Vai", "Ann", "Bo", "Cy", "Dee", "Eli", "Fay", "Gus"]
     setup = generate_roles(len(names))

@@ -1,6 +1,8 @@
 .env
 .venv/
 *.egg-info/
+build/
+dist/
 __pycache__/
 obj
 bin
@@ -9,7 +11,7 @@ bin
 .gitignore
 games.json
 
-# Demo pictures from table_view.py
+# Demo pictures from the Clocktower table renderer
 table_public.png
 table_storyteller.png
 botc_games.json

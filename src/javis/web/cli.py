@@ -1,15 +1,14 @@
-#!/usr/bin/env python3
 """
 Launch Jarvis Game Suite (Autonomous Game Master + Host GM Console)!
 
 Usage:
-    python3 run_web.py                  # Permanent domain: https://play.jarvisgamesuite.dk (Host Console on localhost)
-    python3 run_web.py --local          # Local LAN / Phone Hotspot mode (no domain)
-    python3 run_web.py --demo           # Solo testing mode with 6 pre-populated bots
-    python3 run_web.py --tunnel         # Quick Cloudflare trycloudflare.com tunnel
-    python3 run_web.py --public-url URL # Override public URL
-    python3 run_web.py --fresh          # Start a fresh lobby (clears web_state.json)
-    python3 run_web.py --no-browser     # Don't auto-open browser
+    uv run run-web                       # Host Console on localhost
+    uv run run-web --local               # Local LAN / Phone Hotspot mode
+    uv run run-web --demo                # Solo mode with pre-populated bots
+    uv run run-web --tunnel              # Quick Cloudflare tunnel
+    uv run run-web --public-url URL      # Override public URL
+    uv run run-web --fresh               # Start a fresh lobby
+    uv run run-web --no-browser          # Don't auto-open browser
 """
 
 from __future__ import annotations
@@ -18,14 +17,13 @@ import argparse
 import asyncio
 import signal
 import webbrowser
-from pathlib import Path
 
-from web.lan import detect_lan_ip
-from web.server import GameRoom, start_server
-from web.tunnel import CloudflareTunnel
+from .lan import detect_lan_ip
+from .server import GameRoom, start_server
+from .tunnel import CloudflareTunnel
+from ..shared.paths import PROJECT_ROOT
 
-HERE = Path(__file__).resolve().parent
-DEFAULT_STATE_FILE = HERE / "web_state.json"
+DEFAULT_STATE_FILE = PROJECT_ROOT / "web_state.json"
 DEFAULT_PUBLIC_URL = "https://play.jarvisgamesuite.dk"
 
 

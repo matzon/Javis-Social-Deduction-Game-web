@@ -1,6 +1,6 @@
 import random
 
-from botc_roles import (
+from .roles import (
     TOWNSFOLK, OUTSIDERS, MINIONS, DEMONS,
     SETUP_COUNTS, FIRST_NIGHT_ORDER, OTHER_NIGHTS_ORDER,
 )

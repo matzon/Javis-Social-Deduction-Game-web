@@ -1,11 +1,6 @@
-"""Small helpers that both games use."""
-
-import os
+"""Discord helpers shared by the game integrations."""
 
 import discord
-
-# The folder this file is in. Save files go here.
-HERE = os.path.dirname(os.path.abspath(__file__))
 
 
 async def get_user(client: discord.Client, uid: int) -> discord.User:

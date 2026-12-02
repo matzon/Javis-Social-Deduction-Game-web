@@ -18,7 +18,7 @@ Town of Javis is a Mafia game like Town of Salem. One person is the **narrator**
 
 ## Who wins
 
-The bot checks this after every death (`check_winner` in `TownOfJavis2.py`):
+The bot checks this after every death (`check_winner` in `src/javis/features/town_of_javis/game.py`):
 
 - **Town** wins when every Mafia member and every killing neutral is dead.
 - **Mafia** wins when no killing neutral is left and the Mafia are at least half of the living players, because then they win every vote.
@@ -42,6 +42,6 @@ The narrator is the referee for the details, like what exactly a role learns.
 
 ## How many of each
 
-`ROLE_SLOTS` in `TownOfJavis2.py` lists a setup for each player count from 6 to 15. For example, 6 players get 2 Town info, 1 Town support, 1 Mafia killing, 1 Mafia support and 1 Neutral. Change that list to rebalance the game. `/stats` shows how often each side wins so you can tell if it needs it.
+`ROLE_SLOTS` in `src/javis/features/town_of_javis/game.py` lists a setup for each player count from 6 to 15. For example, 6 players get 2 Town info, 1 Town support, 1 Mafia killing, 1 Mafia support and 1 Neutral. Change that list to rebalance the game. `/stats` shows how often each side wins so you can tell if it needs it.
 
 Try `/gametest` to roll a fake game and see a setup without real players. Add a number, like `/gametest players:9`, to see the roles for that many players.

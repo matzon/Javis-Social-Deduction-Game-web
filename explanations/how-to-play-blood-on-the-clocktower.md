@@ -39,7 +39,7 @@ The Storyteller ends it with `/botc endgame winner`, which reveals everyone.
 
 ## Setup
 
-`SETUP_COUNTS` in `botc_roles.py` says how many of each type each player count gets (5 to 15). Two characters change the setup, and `botc.py` handles both:
+`SETUP_COUNTS` in `src/javis/features/botc/roles.py` says how many of each type each player count gets (5 to 15). Two characters change the setup, and `src/javis/features/botc/role_generation.py` handles both:
 
 - **Baron:** 2 Townsfolk are swapped for 2 Outsiders.
 - **Drunk:** the player is told a Townsfolk character that is not in play, and never learns the truth.

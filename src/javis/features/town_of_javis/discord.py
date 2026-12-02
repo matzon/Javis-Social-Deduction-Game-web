@@ -1,10 +1,8 @@
 """
 Town of Javis as a Cog.
 
-A Cog is a class that groups one game's slash commands. bot.py loads this
-file with load_extension("javis_cog"), which calls setup() at the bottom.
-Everything else (Game, the views, the helpers) is the same code that used
-to live in bot.py.
+A Cog is a class that groups one game's slash commands. The Discord bot loads
+this feature as an extension, which calls setup() at the bottom.
 
 A round of play with the bot:
   /newgame javis -> players Join -> Start (roles by DM, Mafia get a private thread)
@@ -25,14 +23,15 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 
-from TownOfJavis2 import (
+from .game import (
     OTHER_NIGHTS, FIRST_NIGHT_ORDER, TOWN_ROLES,
     generate_roles, team_of, check_winner,
 )
-from common import HERE, get_user
+from ...shared.discord import get_user
+from ...shared.paths import PROJECT_ROOT
 
-SAVE_FILE = os.path.join(HERE, "games.json")     # running games, survives restarts
-LOG_FILE = os.path.join(HERE, "game_log.json")   # finished games, for /stats
+SAVE_FILE = PROJECT_ROOT / "games.json"     # running games, survives restarts
+LOG_FILE = PROJECT_ROOT / "game_log.json"   # finished games, for /stats
 
 # ROLE_SLOTS in TownOfJavis2 only has setups for 6 to 15 players.
 MIN_PLAYERS = 6
@@ -544,7 +543,7 @@ async def narrator_game(interaction: discord.Interaction) -> Game | None:
 
 
 async def open_lobby(interaction: discord.Interaction):
-    """Open a Town of Javis lobby. /newgame in bot.py calls this."""
+    """Open a Town of Javis lobby from a game-specific or shared command."""
     if interaction.channel_id in games:
         return await interaction.response.send_message(
             "There's already a game here. The narrator can /endgame it.", ephemeral=True)
@@ -555,7 +554,7 @@ async def open_lobby(interaction: discord.Interaction):
 
 
 async def stop_game(interaction: discord.Interaction):
-    """End the Town of Javis game in this channel. /endgame in bot.py calls this."""
+    """End the Town of Javis game in this channel."""
     game = games[interaction.channel_id]
     if interaction.user.id != game.host_id:
         return await interaction.response.send_message("Only the narrator can end it.", ephemeral=True)

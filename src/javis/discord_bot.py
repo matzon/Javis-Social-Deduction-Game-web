@@ -7,11 +7,8 @@ How it fits together:
      that websocket, and discord.py calls the matching function.
   3. Buttons and dropdowns work the same way: a click is an interaction that
      calls the item's callback.
-  4. Each game is a Cog in its own file. This file only starts the bot and
-     loads them:
-       javis_cog.py  Town of Javis: /night, /vote, ...
-       botc_cog.py   Blood on the Clocktower: /botc nominate, ...
-     /newgame and /endgame live here because they work for either game.
+  4. Each game is a Cog in its feature package. This module starts the bot,
+     loads both extensions, and owns commands shared by the games.
 """
 
 import os
@@ -21,20 +18,22 @@ from discord import app_commands
 from discord.ext import commands
 from dotenv import load_dotenv
 
-import botc_cog
-import javis_cog
-from common import HERE
+from .features.botc import discord as botc_cog
+from .features.town_of_javis import discord as javis_cog
+from .shared.paths import PROJECT_ROOT
 
 # Read DISCORD_TOKEN (and optional GUILD_ID) from discordbot.env, which sits
-# one folder above this file. __file__ is this script's path, so this works
-# no matter which folder you start the bot from.
-ENV_FILE = os.path.join(HERE, "..", "discordbot.env")
+# one folder above the project directory, independent of the current directory.
+ENV_FILE = PROJECT_ROOT.parent / "discordbot.env"
 load_dotenv(ENV_FILE)
 TOKEN = os.getenv("DISCORD_TOKEN")
 GUILD_ID = os.getenv("GUILD_ID")
 
-# Each name is a .py file with a setup() function at the bottom.
-EXTENSIONS = ["javis_cog", "botc_cog"]
+# Each extension module provides a setup() function for discord.py.
+EXTENSIONS = [
+    "javis.features.town_of_javis.discord",
+    "javis.features.botc.discord",
+]
 
 
 class JavisBot(commands.Bot):

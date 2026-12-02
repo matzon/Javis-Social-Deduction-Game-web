@@ -10,9 +10,9 @@ from __future__ import annotations
 import random
 from typing import Any
 
-from TownOfJavis2 import team_of
-from web.botc_engine import BotcEngine, is_evil_role
-from web.javis_engine import JavisEngine
+from ..features.town_of_javis.game import team_of
+from ..features.botc.web_engine import BotcEngine, is_evil_role
+from ..features.town_of_javis.web_engine import JavisEngine
 
 BOT_NAMES = [
     "Bot Alice",
