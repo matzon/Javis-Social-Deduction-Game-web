@@ -42,6 +42,8 @@ uv run pytest
 
 Pytest is configured in `pyproject.toml`: it checks config and marker declarations strictly, reports skipped and expected failures, and prints branch coverage with missing lines. Tests are grouped by game feature under `tests/features/`; web integration tests live under `tests/web/`.
 
+GitHub Actions runs the same suite on Python 3.14 and 3.15 for pushes and pull requests.
+
 In Rider: right-click the `tests` folder and choose **Run 'pytest in tests'**. Green means pass, red means fail.
 
 To see a failure on purpose, change `"Town"` to `"Mafia"` in the first test and run it again. Reading one failure message makes the rest click.
