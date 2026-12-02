@@ -2,7 +2,7 @@
 name = "javis-social-deduction-game"
 version = "0.1.0"
 description = "Town of Javis and Blood on the Clocktower game tools"
-requires-python = ">=3.10"
+requires-python = ">=3.14"
 dependencies = [
     "discord.py>=2.4",
     "Pillow>=10.1",

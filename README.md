@@ -12,7 +12,7 @@ Play IRL when your Game Master isn't there. Works 100% offline on local Wi-Fi (o
 
 ### Quick Start
 
-1. Install Python 3.10+ and [uv](https://docs.astral.sh/uv/), then sync the project dependencies:
+1. Install Python 3.14+ and [uv](https://docs.astral.sh/uv/), then sync the project dependencies:
    ```bash
    uv sync
    ```
@@ -60,7 +60,7 @@ A Discord interface for the game. The narrator opens a lobby, players click **Jo
 
 ### Run the Discord Bot
 
-1. Install Python 3.10+ and [uv](https://docs.astral.sh/uv/), then sync the project dependencies:
+1. Install Python 3.14+ and [uv](https://docs.astral.sh/uv/), then sync the project dependencies:
    ```
    uv sync
    ```
