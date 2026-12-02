@@ -258,8 +258,8 @@ if __name__ == "__main__":
 
     print("\nAll experimental roles:")
     for role in EXPERIMENTAL_ROLES:
-        role().printinfo()
+        role().print_info()
 
     # One player's Doubter, who has died and used their dead vote
     doubter = Doubter(state="dead", deadvote=False)
-    doubter.printinfo()
+    doubter.print_info()

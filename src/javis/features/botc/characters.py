@@ -10,26 +10,31 @@ A subclass only sets the class attributes it needs, for example:
 Anything it leaves out falls back to the defaults below.
 """
 
+from dataclasses import dataclass
+from typing import ClassVar
 
+
+@dataclass
 class Character:
-    # Class-level defaults, shared by every role unless a subclass changes them
-    name = None
-    category = None      # "Townsfolk", "Outsider", "Minion" or "Demon"
-    ability = None
-    triggers = None      # when the ability happens, e.g. "Each night"
-    state = "alive"      # "alive" or "dead"
-    deadvote = True      # dead players get one vote for the rest of the game
+    """Role metadata with subclass defaults and per-instance overrides."""
 
-    def __init__(self, name=None, category=None, ability=None,
-                 triggers=None, state=None, deadvote=None):
-        # Use the value passed in, or fall back to the class default.
-        # "is not None" (instead of "or") so values like False still count.
-        self.name = name if name is not None else self.name
-        self.category = category if category is not None else self.category
-        self.ability = ability if ability is not None else self.ability
-        self.triggers = triggers if triggers is not None else self.triggers
-        self.state = state if state is not None else self.state
-        self.deadvote = deadvote if deadvote is not None else self.deadvote
+    # None means "use the subclass default"; __post_init__ applies it.
+    name: str | None = None
+    category: str | None = None  # "Townsfolk", "Outsider", "Minion" or "Demon"
+    ability: str | None = None
+    triggers: str | None = None  # when the ability happens, e.g. "Each night"
+    state: str | None = None  # "alive" or "dead"
+    deadvote: bool | None = None  # dead players get one vote for the rest of the game
+    _defaults: ClassVar[dict[str, object]] = {"state": "alive", "deadvote": True}
+
+    def __post_init__(self) -> None:
+        # Preserve subclass defaults while allowing explicit False values.
+        for field_name in ("name", "category", "ability", "triggers", "state", "deadvote"):
+            if getattr(self, field_name) is None:
+                value = getattr(type(self), field_name)
+                if value is None:
+                    value = self._defaults.get(field_name)
+                setattr(self, field_name, value)
 
     def __init_subclass__(cls, **kwargs):
         super().__init_subclass__(**kwargs)
@@ -37,7 +42,7 @@ class Character:
         if not cls.__dict__.get("name"):
             cls.name = cls.__name__
 
-    def printinfo(self):
+    def print_info(self) -> None:
         """Print this character's info."""
         print(f"| Name: {self.name} | Category: {self.category} "
               f"| Ability: {self.ability} | Triggers: {self.triggers} "

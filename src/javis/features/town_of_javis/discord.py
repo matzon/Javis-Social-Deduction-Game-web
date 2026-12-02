@@ -17,6 +17,7 @@ A round of play with the bot:
 import json
 import os
 import random
+from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 
 import discord
@@ -51,25 +52,26 @@ RESOLVE_ORDER = ["Control / Setup", "Buffs / Utility", "Killing", "Information"]
 # Game state (one game per channel, saved to games.json after every change)
 # ---------------------------------------------------------------------------
 
+@dataclass
 class Game:
-    def __init__(self, channel_id: int, host_id: int, host_name: str):
-        self.channel_id = channel_id
-        self.host_id = host_id                      # the narrator
-        self.host_name = host_name
-        # We store user ids, not discord.Member objects, because ids can be
-        # written to a JSON file and Member objects can't.
-        self.players: list[int] = []                # seat order
-        self.names: dict[int, str] = {}             # user id -> display name
-        self.roles: dict[int, str] = {}             # user id -> role
-        self.targets: dict[int, int] = {}           # Executioner / Guardian Angel -> target
-        self.alive: list[int] = []
-        self.started = False
-        self.night = 0
-        self.night_actions: dict[int, list[int]] = {}   # actor -> chosen ids ([] = skipped)
-        self.nominations: dict[int, int] = {}       # voter -> who they want on trial
-        self.on_trial: int | None = None
-        self.trial_votes: dict[int, str] = {}       # voter -> "guilty" / "innocent"
-        self.mafia_thread_id: int | None = None
+    """Persistable state for one Town of Javis game."""
+
+    channel_id: int
+    host_id: int  # the narrator
+    host_name: str
+    # Store user ids rather than discord.Member objects so state is JSON serializable.
+    players: list[int] = field(default_factory=list)  # seat order
+    names: dict[int, str] = field(default_factory=dict)  # user id -> display name
+    roles: dict[int, str] = field(default_factory=dict)  # user id -> role
+    targets: dict[int, int] = field(default_factory=dict)  # Executioner / Guardian Angel -> target
+    alive: list[int] = field(default_factory=list)
+    started: bool = False
+    night: int = 0
+    night_actions: dict[int, list[int]] = field(default_factory=dict)  # actor -> chosen ids ([] = skipped)
+    nominations: dict[int, int] = field(default_factory=dict)  # voter -> who they want on trial
+    on_trial: int | None = None
+    trial_votes: dict[int, str] = field(default_factory=dict)  # voter -> "guilty" / "innocent"
+    mafia_thread_id: int | None = None
 
     def seat(self, uid: int) -> int:
         return self.players.index(uid) + 1
@@ -82,15 +84,14 @@ class Game:
 
     # JSON only has string keys, so int keys come back as "123" and need converting.
     def to_dict(self) -> dict:
-        return dict(vars(self))
+        return asdict(self)
 
     @classmethod
     def from_dict(cls, data: dict) -> "Game":
-        game = cls.__new__(cls)
-        game.__dict__.update(data)
+        values = dict(data)
         for field in ("names", "roles", "targets", "night_actions", "nominations", "trial_votes"):
-            setattr(game, field, {int(k): v for k, v in getattr(game, field).items()})
-        return game
+            values[field] = {int(k): v for k, v in values.get(field, {}).items()}
+        return cls(**values)
 
 
 games: dict[int, Game] = {}                         # channel id -> Game

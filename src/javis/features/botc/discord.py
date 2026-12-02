@@ -21,6 +21,7 @@ import io
 import json
 import os
 import random
+from dataclasses import asdict, dataclass, field
 
 import discord
 from discord import app_commands
@@ -43,29 +44,31 @@ MAX_PLAYERS = 15
 # Game state (one game per channel, saved to botc_games.json after every change)
 # ---------------------------------------------------------------------------
 
+@dataclass
 class BotcGame:
-    def __init__(self, channel_id: int, host_id: int, host_name: str):
-        self.channel_id = channel_id
-        self.host_id = host_id                      # the Storyteller
-        self.host_name = host_name
-        self.players: list[int] = []                # seat order, clockwise
-        self.names: dict[int, str] = {}             # user id -> display name
-        self.roles: dict[int, str] = {}             # user id -> real role
-        self.drunk_shown_as: str | None = None      # the Townsfolk the Drunk thinks they are
-        self.bluffs: list[str] = []                 # 3 good roles not in play, for the Demon
-        self.alive: list[int] = []
-        self.dead_vote_used: list[int] = []         # dead players who spent their last vote
-        self.started = False
-        self.night = 0
-        self.day = 0
-        self.phase = "setup"                        # "night" or "day" once started
-        # Today's nominations. Each player may nominate once and be nominated once a day.
-        self.nominators: list[int] = []
-        self.nominated: list[int] = []
-        self.vote_on: int | None = None             # who is being voted on right now
-        self.hands: list[int] = []                  # who has their hand up in that vote
-        self.block: int | None = None               # who is "on the block" to be executed
-        self.block_votes = 0                        # votes the block needs to beat
+    """Persistable state for one Blood on the Clocktower game."""
+
+    channel_id: int
+    host_id: int  # the Storyteller
+    host_name: str
+    players: list[int] = field(default_factory=list)  # seat order, clockwise
+    names: dict[int, str] = field(default_factory=dict)  # user id -> display name
+    roles: dict[int, str] = field(default_factory=dict)  # user id -> real role
+    drunk_shown_as: str | None = None  # the Townsfolk the Drunk thinks they are
+    bluffs: list[str] = field(default_factory=list)  # 3 good roles not in play, for the Demon
+    alive: list[int] = field(default_factory=list)
+    dead_vote_used: list[int] = field(default_factory=list)  # dead players who spent their last vote
+    started: bool = False
+    night: int = 0
+    day: int = 0
+    phase: str = "setup"  # "night" or "day" once started
+    # Today's nominations. Each player may nominate once and be nominated once a day.
+    nominators: list[int] = field(default_factory=list)
+    nominated: list[int] = field(default_factory=list)
+    vote_on: int | None = None  # who is being voted on right now
+    hands: list[int] = field(default_factory=list)  # who has their hand up in that vote
+    block: int | None = None  # who is "on the block" to be executed
+    block_votes: int = 0  # votes the block needs to beat
 
     def seat(self, uid: int) -> int:
         return self.players.index(uid) + 1
@@ -79,15 +82,14 @@ class BotcGame:
 
     # JSON only has string keys, so int keys come back as "123" and need converting.
     def to_dict(self) -> dict:
-        return dict(vars(self))
+        return asdict(self)
 
     @classmethod
     def from_dict(cls, data: dict) -> "BotcGame":
-        game = cls.__new__(cls)
-        game.__dict__.update(data)
+        values = dict(data)
         for field in ("names", "roles"):
-            setattr(game, field, {int(k): v for k, v in getattr(game, field).items()})
-        return game
+            values[field] = {int(k): v for k, v in values.get(field, {}).items()}
+        return cls(**values)
 
 
 games: dict[int, BotcGame] = {}                     # channel id -> BotcGame
