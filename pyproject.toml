@@ -16,7 +16,7 @@ bot = "javis.discord_bot:main"
 run-web = "javis.web.cli:main"
 
 [dependency-groups]
-dev = ["pytest"]
+dev = ["pytest>=8.0", "pytest-cov>=6.0"]
 
 [build-system]
 requires = ["setuptools>=68"]
@@ -31,5 +31,20 @@ namespaces = false
 "javis.web" = ["static/*"]
 
 [tool.pytest.ini_options]
+addopts = [
+    "-ra",
+    "--strict-config",
+    "--strict-markers",
+    "--cov=javis",
+    "--cov-report=term-missing",
+]
 pythonpath = ["src"]
 testpaths = ["tests"]
+
+[tool.coverage.run]
+branch = true
+source = ["javis"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
