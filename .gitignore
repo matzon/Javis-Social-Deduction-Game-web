@@ -18,3 +18,5 @@ botc_games.json
 web_state.json
 web_state.tmp
 .pytest_cache/
+.coverage
+.coverage.*
