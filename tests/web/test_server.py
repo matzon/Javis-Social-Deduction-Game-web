@@ -1,6 +1,7 @@
 """End-to-end HTTP + WebSocket integration tests for Host Control, 4-letter Code Login, and Gameplay."""
 
 import asyncio
+import inspect
 import json
 import random
 import urllib.error
@@ -10,6 +11,16 @@ import pytest
 import websockets
 
 from javis.web.server import GameRoom, start_server
+
+
+def _websocket_headers(headers: dict[str, str]) -> dict[str, dict[str, str]]:
+    """Use the header option supported by the installed websockets API."""
+    parameter = (
+        "additional_headers"
+        if "additional_headers" in inspect.signature(websockets.connect).parameters
+        else "extra_headers"
+    )
+    return {parameter: headers}
 
 
 async def _http_get(url: str, headers: dict[str, str] | None = None) -> tuple[int, dict[str, str], bytes]:
@@ -120,7 +131,9 @@ def test_room_code_gate_host_total_control_and_botc_round(tmp_path):
         tokens = {}
         try:
             # 1. Proxied Cloudflare client CANNOT connect as host!
-            cf_ws = await websockets.connect(ws_url, extra_headers={"CF-Connecting-IP": "198.51.100.7"})
+            cf_ws = await websockets.connect(
+                ws_url, **_websocket_headers({"CF-Connecting-IP": "198.51.100.7"})
+            )
             clients.append(cf_ws)
             await cf_ws.send(json.dumps({"type": "hello", "role": "host"}))
             err = await _recv_until(cf_ws, "error")
@@ -145,7 +158,9 @@ def test_room_code_gate_host_total_control_and_botc_round(tmp_path):
             # 4. External player sees LOCKED state (no room_code, no lobby_players), wrong code rejected!
             player_wss = []
             for i in range(1, 6):
-                pws = await websockets.connect(ws_url, extra_headers={"CF-Connecting-IP": f"203.0.113.{i}"})
+                pws = await websockets.connect(
+                    ws_url, **_websocket_headers({"CF-Connecting-IP": f"203.0.113.{i}"})
+                )
                 clients.append(pws)
                 player_wss.append(pws)
                 await pws.send(json.dumps({"type": "hello", "role": "player"}))
@@ -191,7 +206,9 @@ def test_room_code_gate_host_total_control_and_botc_round(tmp_path):
             p1_id = p1_st["my_id"]
             p1_role = p1_st["private"]["me"]["shown_role"]
             await player_wss[0].close()
-            p1_new = await websockets.connect(ws_url, extra_headers={"CF-Connecting-IP": "203.0.113.1"})
+            p1_new = await websockets.connect(
+                ws_url, **_websocket_headers({"CF-Connecting-IP": "203.0.113.1"})
+            )
             clients.append(p1_new)
             player_wss[0] = p1_new
             await p1_new.send(json.dumps({"type": "hello", "role": "player", "token": tokens[p1_id]}))
